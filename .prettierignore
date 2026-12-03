@@ -1,0 +1,14 @@
+# Formatting covers the code and configuration. Prose and the owner's content are not
+# reformatted: Markdown anywhere (rules, specification, docs, project write-ups) and everything
+# under src/content/ (the schema checks it instead), the reference prototype, generated files.
+*.md
+src/content/
+reference/
+docs/
+.claude/
+.mcp.json
+.astro/
+dist/
+node_modules/
+package-lock.json
+bugs found in testing.txt

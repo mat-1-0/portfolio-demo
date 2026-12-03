@@ -1,0 +1,173 @@
+---
+// A project's screenshot gallery. One component, two states:
+//
+// * Without JavaScript it is a plain list: every screenshot in its own fixed 16:10 frame, with its
+//   caption under it. This is also the markup's natural state, so a browser that does not know the
+//   `scripting` media feature shows the list too.
+// * With JavaScript on (CSS `@media (scripting: enabled)`, the `[@media(scripting:enabled)]:`
+//   classes below, decided before the first paint, so nothing moves when the script arrives, and
+//   no inline style is needed) it is a gallery: one main frame showing the selected
+//   screenshot and its caption, and a row of thumbnails under it. The thumbnails are an ARIA tab
+//   list: Tab reaches the selected one (the row is one tab stop), Left and Right move to the
+//   previous and next (wrapping round), Home and End to the first and last, and a click selects.
+//   The script below adds the tab panels' roles and moves the selection. The reading order is the
+//   visual one, image first, then thumbnails.
+//
+// The frame is a fixed 16:10 box on the surface colour, so the page never jumps while an image
+// loads. The image sits centred in it, letterboxed on the surface colour, at its native size or
+// smaller: never stretched, never cropped, never upscaled. Its `sizes` slot is
+// at most its own width (./images.ts, mainSizes), which with `w-auto h-auto` is its intrinsic
+// width, and `max-w-full max-h-full` shrink it to the frame keeping its proportions. Every image
+// is Astro's <Picture> in AVIF and WebP at up to 1600 px and never wider than its source, in the
+// widths of ./images.ts (shotWidths), with the alt text from content. The first image
+// loads at once; the rest wait until they are shown (and a thumbnail warms its image on hover or
+// focus). With one screenshot there are no thumbnails; with none the component renders nothing.
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { SHOT_FORMATS, THUMB_SIZES, fallbackWidth, mainSizes, shotWidths } from './images';
+
+export interface Shot {
+  file: ImageMetadata;
+  caption: string;
+  alt: string;
+}
+
+interface Props {
+  shots: readonly Shot[];
+  /** The gallery's accessible name, from content (site.yaml project_page.gallery). */
+  label: string;
+  class?: string;
+}
+
+const { shots, label, class: className } = Astro.props;
+const panelId = (i: number) => `shot-${i + 1}`;
+const tabId = (i: number) => `shot-${i + 1}-tab`;
+---
+
+{shots.length > 0 && (
+  <section class:list={['grid gap-3', className]} aria-label={label} data-gallery>
+    <ul class="grid gap-6" data-gallery-list>
+      {shots.map((shot, i) => (
+        <li
+          class="[@media(scripting:enabled)]:not-data-current:hidden"
+          data-gallery-item
+          data-current={i === 0 ? '' : undefined}
+        >
+          <div id={panelId(i)} class="rounded-surface" data-gallery-panel>
+            <figure class="grid gap-2">
+              <div class="relative aspect-16/10 rounded-surface border border-line bg-surface">
+                <div class="absolute inset-6">
+                  <Picture
+                    src={shot.file}
+                    alt={shot.alt}
+                    formats={SHOT_FORMATS}
+                    fallbackFormat="webp"
+                    widths={shotWidths(shot.file.width)}
+                    sizes={mainSizes(shot.file.width)}
+                    width={fallbackWidth(shot.file.width)}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
+                    class="absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full"
+                    data-gallery-image
+                  />
+                </div>
+              </div>
+              <figcaption class="text-sm text-muted">{shot.caption}</figcaption>
+            </figure>
+          </div>
+        </li>
+      ))}
+    </ul>
+    {shots.length > 1 && (
+      <div
+        class="hidden flex-wrap gap-2 [@media(scripting:enabled)]:flex"
+        role="tablist"
+        aria-label={label}
+      >
+        {shots.map((shot, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={tabId(i)}
+            aria-controls={panelId(i)}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-label={shot.caption}
+            tabindex={i === 0 ? 0 : -1}
+            class="relative aspect-16/10 min-h-target w-28 cursor-pointer overflow-hidden rounded-control border border-line bg-surface transition-transform duration-hover ease-spring hover:border-line-strong active:scale-press active:duration-press aria-selected:border-accent aria-selected:ring-1 aria-selected:ring-accent"
+            data-gallery-tab
+          >
+            <Picture
+              src={shot.file}
+              alt=""
+              aria-hidden="true"
+              formats={SHOT_FORMATS}
+              fallbackFormat="webp"
+              widths={shotWidths(shot.file.width)}
+              sizes={THUMB_SIZES}
+              width={fallbackWidth(shot.file.width)}
+              loading="lazy"
+              class="h-full w-full object-cover"
+              pictureAttributes={{ class: 'block h-full w-full' }}
+            />
+          </button>
+        ))}
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+  /** Turns one gallery's thumbnails into a working tab list (see the comment at the top). */
+  function enhance(gallery: HTMLElement): void {
+    const tabs = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-tab]'));
+    const items = Array.from(gallery.querySelectorAll<HTMLElement>('[data-gallery-item]'));
+    const panels = items.map((item) => item.querySelector<HTMLElement>('[data-gallery-panel]'));
+    if (tabs.length < 2 || tabs.length !== items.length) return;
+
+    // As tabs, the list is no longer read out as a list: each item's panel is a tab panel.
+    gallery.querySelector('[data-gallery-list]')?.setAttribute('role', 'none');
+    items.forEach((item, i) => {
+      item.setAttribute('role', 'none');
+      const panel = panels[i];
+      const tab = tabs[i];
+      if (!panel || !tab) return;
+      // No tab stop of its own: it holds only the image, and it comes before the thumbnails.
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+    });
+
+    const select = (next: number, focus: boolean) => {
+      items.forEach((item, i) => item.toggleAttribute('data-current', i === next));
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === next));
+        tab.tabIndex = i === next ? 0 : -1;
+      });
+      if (focus) tabs[next]?.focus();
+    };
+
+    // Start loading a screenshot as soon as its thumbnail is pointed at or focused.
+    const warm = (i: number) => {
+      const img = panels[i]?.querySelector('img');
+      if (img && img.loading === 'lazy') img.loading = 'eager';
+    };
+
+    const last = tabs.length - 1;
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i, false));
+      tab.addEventListener('pointerenter', () => warm(i));
+      tab.addEventListener('focus', () => warm(i));
+      tab.addEventListener('keydown', (event) => {
+        let next: number;
+        if (event.key === 'ArrowRight') next = i === last ? 0 : i + 1;
+        else if (event.key === 'ArrowLeft') next = i === 0 ? last : i - 1;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = last;
+        else return;
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(enhance);
+</script>

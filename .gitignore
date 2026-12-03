@@ -1,0 +1,23 @@
+# Agent worktrees and local Claude state
+.claude/
+
+# The designer's reference boards and work in progress (DESIGNER.md)
+design-refs/
+design-work/
+
+# Build output lives outside the repository (<p>-target, <p>-agent-target); keep any
+# in-tree build folders out too. Stage 0 adds the toolchain's own entries.
+target/
+build/
+dist/
+node_modules/
+*.log
+
+# Astro generated types and caches (stage 0)
+.astro/
+
+# wrangler cache, if a deploy writes one in the checkout
+.wrangler/
+
+# Local MCP server entry written by tooling
+.mcp.json

@@ -1,0 +1,63 @@
+---
+// The privacy note and the imprint: /privacy/ and /imprint/, drafted in
+// src/content/legal.yaml and built only when that file says `publish: true`, which is the owner's
+// yes. While it is false getStaticPaths returns nothing, so there is no page, nothing links to
+// one and the sitemap (written from the pages built) cannot list one. Every word comes from
+// content; the email address and the site's address are filled in from site.yaml and `SITE`.
+import type { GetStaticPaths } from 'astro';
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FooterLinks from '../components/FooterLinks.astro';
+import { fill, publishedLegal } from '../content/derive';
+import { ogImagePath } from '../lib/og/paths';
+
+export const getStaticPaths = (async () => {
+  const legal = (await getEntry('legal', 'legal'))?.data;
+  if (!legal) throw new Error('src/content/legal.yaml did not load (collection "legal")');
+  return publishedLegal(legal).map((doc) => ({ params: { doc } }));
+}) satisfies GetStaticPaths;
+
+const { doc } = Astro.params as { doc: 'privacy' | 'imprint' };
+const site = (await getEntry('site', 'site'))?.data;
+const legal = (await getEntry('legal', 'legal'))?.data;
+if (!site || !legal) throw new Error('src/content did not load (collections "site", "legal")');
+const page = legal[doc];
+const values = { site_url: Astro.site?.origin ?? '' };
+---
+
+<Base
+  title={`${page.title} · ${site.name}`}
+  description={page.description}
+  path={`/${doc}/`}
+  skipLabel={site.skip_link}
+  siteName={site.name}
+  ogImage={ogImagePath('/')}
+  ogImageAlt={fill(site.og_image.home_alt, { name: site.name, description: site.description })}
+  class="gutter mx-auto box-content grid max-w-page content-start gap-4 pt-16 pb-8 sm:pt-24"
+>
+  <h1 class="font-display text-display font-bold text-balance">{page.heading}</h1>
+  {page.sections.map((section) => (
+    <section class="mt-6 grid gap-3">
+      <h2 class="font-display text-2xl font-bold">{section.heading}</h2>
+      {section.text.map((paragraph) => (
+        <p class="max-w-measure text-lg">{fill(paragraph, values)}</p>
+      ))}
+    </section>
+  ))}
+  <p class="mt-6">
+    <a
+      href="/"
+      class="inline-flex min-h-target items-center font-medium text-accent underline underline-offset-link"
+      data-home
+    >
+      {site.name}
+    </a>
+  </p>
+  <footer
+    slot="footer"
+    class="gutter mx-auto mt-18 box-content max-w-page pb-10 text-sm text-muted"
+  >
+    {fill(site.footer, { name: site.name })}
+    <FooterLinks />
+  </footer>
+</Base>

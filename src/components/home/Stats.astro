@@ -1,0 +1,36 @@
+---
+// The stats row: Lab's bordered box of four, two columns on phones. Each number is the
+// final state of the prototype's NumberTicker: the real value in the
+// HTML; S6 adds the count-up. Redesign-1 C7: tabular numbers.
+//
+// The stat counted from the projects collection carries data-stat="project-count", so gate 6 can
+// compare it with the projects.
+import { NumberTicker } from '../magicui/NumberTicker';
+
+interface Props {
+  items: { value: number; suffix: string; label: string; counted: boolean }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul
+  data-section="stats"
+  class="mt-figure grid grid-cols-2 gap-px overflow-hidden rounded-surface border border-line bg-line sm:grid-cols-4"
+>
+  {items.map((item) => (
+    <li
+      data-stat-item
+      data-stat={item.counted ? 'project-count' : undefined}
+      class="grid content-start gap-1 bg-surface p-4"
+    >
+      <NumberTicker
+        client:visible
+        value={item.value}
+        suffix={item.suffix}
+        className="font-display text-2xl font-bold tabular-nums"
+      />
+      <span class="text-sm leading-snug text-muted">{item.label}</span>
+    </li>
+  ))}
+</ul>

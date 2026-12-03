@@ -1,0 +1,21 @@
+---
+// A grid of titled cards: Lab's MagicCard in its
+// readable final state, as redesign-1 draws cards (surface, line border, the surface radius; no
+// accent: C3). Each card is a heading and its sentence, both from content.
+interface Props {
+  cards: { title: string; text: string }[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="grid list-none gap-4 sm:grid-cols-2" data-cards>
+  {cards.map((card) => (
+    <li class="grid content-start gap-2 rounded-surface border border-line bg-surface p-5">
+      <h3 class="font-display text-lg leading-heading font-bold tracking-title text-balance">
+        {card.title}
+      </h3>
+      <p class="text-sm text-muted">{card.text}</p>
+    </li>
+  ))}
+</ul>

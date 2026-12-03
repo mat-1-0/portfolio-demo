@@ -1,0 +1,21 @@
+---
+// A home section's head (Lab.tsx): the small upper-case label, the h2 and, in the slot, the
+// section's intro. Redesign-1 C1: the label is in the body font, not mono (mono is for data).
+// C2: the intro is body colour (the slot's paragraph carries no colour of its own).
+interface Props {
+  eyebrow: string;
+  heading: string;
+  /** The h2's id, for the section's aria-labelledby. */
+  id: string;
+}
+
+const { eyebrow, heading, id } = Astro.props;
+---
+
+<div class="grid gap-2">
+  <p class="text-xs font-medium tracking-label text-muted uppercase">{eyebrow}</p>
+  <h2 {id} class="font-display text-2xl font-bold text-balance">
+    {heading}
+  </h2>
+  <slot />
+</div>

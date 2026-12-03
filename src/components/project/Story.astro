@@ -1,0 +1,203 @@
+---
+// The pitch layout of a project page (spec 3.2, "Every other project page uses the same pitch
+// layout"; P2a): the body of /projects/<slug>/ for a project whose file has a
+// `story` block, from the headline to the closing line of the figures. [slug].astro chooses it and
+// adds the back link above, and Earlier / Later and the footer below. In page order: the kicker
+// (name, kind, start date), the headline (the h1), the summary, the stack and tags, two buttons; the
+// problem; the screenshot gallery; What it does (four cards); How it works (the four-step flow);
+// Under the hood (the file's Markdown body, the slot); By the numbers with its note; What's next,
+// only where the story has one.
+//
+// Every word comes from content: the project file (its story block, summary, stack, tags, shots,
+// body) and site.yaml (project_page.story: the labels, the kicker, the default note). The look is
+// Lab.tsx's ProjectPage built as S4c built agent-kit's sections.
+import type { ImageMetadata } from 'astro';
+import Gallery from './Gallery.astro';
+import Flow from './Flow.astro';
+import SectionHead from '../home/SectionHead.astro';
+import Cards from '../pitch/Cards.astro';
+import { noteParts } from '../pitch/note';
+import { inlineLink } from '../inline-link';
+import { fill, longDate } from '../../content/derive';
+
+interface Props {
+  project: {
+    name: string;
+    kind: string;
+    start: Date;
+    summary: string;
+    stack: string;
+    tags: string[];
+    shots: { file: ImageMetadata; caption: string; alt: string }[];
+    story: {
+      headline: string;
+      problem: string;
+      highlights: { title: string; text: string }[];
+      flow: { step: string; note: string }[];
+      numbers: { value: string; label: string }[];
+      numbers_note?: string | undefined;
+      next?: string | undefined;
+    };
+  };
+  /** site.yaml's project_page.story, and project_page.gallery for the gallery's name. */
+  labels: {
+    kicker: string;
+    buttons: { shots_one: string; shots_many: string; flow: string };
+    problem: { heading: string };
+    highlights: { eyebrow: string; heading: string };
+    flow: { eyebrow: string; heading: string };
+    hood: { eyebrow: string; heading: string };
+    numbers: { eyebrow: string; note: string };
+    next: { heading: string };
+  };
+  gallery: string;
+  /** The names of the projects, by slug, for the links of the note under the figures. */
+  names: Record<string, string>;
+}
+
+const { project, labels, gallery, names } = Astro.props;
+const { story } = project;
+
+// The kicker template around the date, so the date can be a <time> (as the standard page does).
+const [beforeDate = '', ...afterDate] = labels.kicker.split('{date}');
+const kickerParts = [beforeDate, ...afterDate].map((part) =>
+  fill(part, { name: project.name, kind: project.kind }),
+);
+const startIso = project.start.toISOString().slice(0, 10);
+
+const shots = project.shots.length;
+const shotsLabel = fill(shots === 1 ? labels.buttons.shots_one : labels.buttons.shots_many, {
+  n: shots,
+});
+
+// The note under the figures: the story's own, or the site's; its {slug} placeholders become links.
+const note = noteParts(story.numbers_note ?? labels.numbers.note).map((part) => {
+  if ('text' in part) return part;
+  const name = names[part.slug];
+  if (name === undefined) throw new Error(`story note: no project "${part.slug}"`);
+  return { slug: part.slug, name };
+});
+
+const button =
+  'inline-flex min-h-target items-center rounded-control px-6 font-medium no-underline transition-transform duration-hover ease-spring active:scale-press active:duration-press';
+---
+
+<header data-story="header" class="mt-8 grid gap-4 md:mt-12">
+  <p class="font-mono text-xs text-muted" data-kicker>
+    {kickerParts.map((part, i) => (
+      <>
+        {i > 0 && (
+          <time datetime={startIso} class="tabular-nums">
+            {longDate(project.start)}
+          </time>
+        )}
+        {part}
+      </>
+    ))}
+  </p>
+  <h1 class="max-w-measure font-display text-display font-bold text-balance wrap-break-word">
+    {story.headline}
+  </h1>
+  <p class="max-w-measure text-lg">{project.summary}</p>
+  <ul class="flex list-none flex-wrap gap-2 text-sm" data-tags>
+    {[project.stack, ...project.tags].map((tag) => (
+      <li class="rounded-control border border-line bg-surface px-3 py-1">{tag}</li>
+    ))}
+  </ul>
+  <p class="flex flex-wrap gap-3 pt-2">
+    {shots > 0 && (
+      <a href="#screenshots" class:list={[button, 'bg-accent text-on-accent']} data-story-primary>
+        {shotsLabel}
+      </a>
+    )}
+    <a
+      href="#flow"
+      class:list={[button, 'border border-line-strong bg-surface text-fg']}
+      data-story-secondary
+    >
+      {labels.buttons.flow}
+    </a>
+  </p>
+</header>
+
+<section
+  data-story="problem"
+  aria-labelledby="story-problem"
+  class="mt-section grid gap-4 md:grid-cols-[1fr_1.2fr] md:gap-10"
+>
+  <h2 id="story-problem" class="font-display text-2xl font-bold text-balance">
+    {labels.problem.heading}
+  </h2>
+  <p class="max-w-measure text-lg">{story.problem}</p>
+</section>
+
+{shots > 0 && (
+  <div id="screenshots" data-story="gallery" class="mt-section scroll-mt-6">
+    <Gallery shots={project.shots} label={gallery} />
+  </div>
+)}
+
+<section data-story="highlights" aria-labelledby="story-highlights" class="mt-section grid gap-6">
+  <SectionHead
+    eyebrow={labels.highlights.eyebrow}
+    heading={labels.highlights.heading}
+    id="story-highlights"
+  />
+  <Cards cards={story.highlights} />
+</section>
+
+<section
+  id="flow"
+  data-story="flow"
+  aria-labelledby="story-flow"
+  class="mt-section grid scroll-mt-6 gap-6"
+>
+  <SectionHead eyebrow={labels.flow.eyebrow} heading={labels.flow.heading} id="story-flow" />
+  <Flow steps={story.flow} />
+</section>
+
+<section
+  data-story="hood"
+  aria-labelledby="story-hood"
+  class="mt-section grid items-start gap-6 md:grid-cols-[1fr_1.3fr] md:gap-10"
+>
+  <SectionHead eyebrow={labels.hood.eyebrow} heading={labels.hood.heading} id="story-hood" />
+  <div
+    class="grid content-start gap-4 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-link [&>*]:max-w-measure"
+    data-writeup
+  >
+    <slot />
+  </div>
+</section>
+
+<section data-story="numbers" aria-label={labels.numbers.eyebrow} class="mt-section grid gap-4">
+  <p class="text-xs font-medium tracking-label text-muted uppercase">{labels.numbers.eyebrow}</p>
+  <ul
+    class="grid grid-cols-2 gap-px overflow-hidden rounded-surface border border-line bg-line sm:grid-cols-4"
+    data-numbers
+  >
+    {story.numbers.map((item) => (
+      <li class="grid content-start gap-1 bg-surface p-4" data-number-item>
+        <span class="font-display text-2xl font-bold tabular-nums" data-number-value>
+          {item.value}
+        </span>
+        <span class="text-sm leading-snug text-muted">{item.label}</span>
+      </li>
+    ))}
+  </ul>
+  {/* prettier-ignore */}
+  <p class="max-w-measure text-sm text-muted" data-numbers-note>{note.map((part) => 'text' in part ? part.text : <a href={`/projects/${part.slug}/`} class={inlineLink}>{part.name}</a>)}</p>
+</section>
+
+{story.next && (
+  <section
+    data-story="next"
+    aria-labelledby="story-next"
+    class="mt-section grid gap-2 rounded-surface border border-line bg-surface p-6"
+  >
+    <h2 id="story-next" class="text-xs font-medium tracking-label text-muted uppercase">
+      {labels.next.heading}
+    </h2>
+    <p class="max-w-measure text-lg">{story.next}</p>
+  </section>
+)}

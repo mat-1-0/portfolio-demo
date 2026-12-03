@@ -1,0 +1,80 @@
+---
+// The pipeline of spec 3.6, as a static diagram: spec builder -> conductor -> three builders ->
+// auditor, on Lab's four-column layout. S6 adds AnimatedBeam's moving gradients and DotPattern's
+// dots; this is their readable final state, with the beams' resting paths drawn as plain wires.
+//
+// Geometry: the grid has four equal columns and three equal rows with no gaps, and each node sits
+// centred in its cell, so the node centres are at fixed fractions of the content box. The wires'
+// SVG covers exactly that box (inset = the padding), with a viewBox of 400 x 120 stretched to it:
+// columns centre at x = 50, 150, 250, 350 and rows at y = 20, 60, 100. The wires run centre to
+// centre under the nodes, which hide their ends. Strokes do not scale with the stretch.
+//
+// Redesign-1: C1 the role names are data, in mono; C3 the two key nodes lose the accent and are
+// marked by a heavier border in the text colour instead. Phones keep Lab's four columns and hide
+// the sub-labels, as Lab does.
+import { AnimatedBeams } from '../magicui/AnimatedBeams';
+import DotPattern from '../magicui/DotPattern.astro';
+import type { PipelineWords } from './format';
+
+interface Props {
+  words: PipelineWords;
+}
+
+const { words } = Astro.props;
+
+interface Node {
+  label: string;
+  sub?: string;
+  key?: boolean;
+  place: string;
+}
+
+const nodes: Node[] = [
+  { ...words.spec_builder, key: true, place: 'col-start-1 row-span-3 row-start-1' },
+  { ...words.conductor, place: 'col-start-2 row-span-3 row-start-1' },
+  { ...words.builder, place: 'col-start-3 row-start-1' },
+  { ...words.builder, place: 'col-start-3 row-start-2' },
+  { ...words.builder, place: 'col-start-3 row-start-3' },
+  { ...words.auditor, key: true, place: 'col-start-4 row-span-3 row-start-1' },
+];
+
+/** Centre to centre, in the viewBox: spec builder to conductor, to each builder, to the auditor. */
+const wires = [
+  'M50 60 L150 60',
+  'M150 60 C200 60 200 20 250 20',
+  'M150 60 L250 60',
+  'M150 60 C200 60 200 100 250 100',
+  'M250 20 C300 20 300 60 350 60',
+  'M250 60 L350 60',
+  'M250 100 C300 100 300 60 350 60',
+];
+---
+
+<div
+  data-pipeline
+  class="relative isolate grid grid-cols-4 grid-rows-3 rounded-surface border border-line bg-surface p-2 sm:p-8"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 mask-radial-from-0% mask-radial-to-70%"
+  >
+    <DotPattern id="pipeline-dots" size={16} radius={0.8} class="text-line" />
+  </div>
+  <div class="pointer-events-none absolute inset-2 sm:inset-8" aria-hidden="true">
+    <AnimatedBeams client:visible wires={wires} viewBox="0 0 400 120" />
+  </div>
+  {nodes.map((node) => (
+    <div
+      class:list={[
+        'relative z-10 mx-1 my-1.5 grid gap-0.5 self-center rounded-control bg-surface px-0.5 py-1.5 text-center sm:mx-4 sm:px-3 sm:py-2',
+        node.key ? 'border-2 border-fg' : 'border border-line-strong',
+        node.place,
+      ]}
+    >
+      <span class="font-mono text-xs font-medium sm:text-sm">{node.label}</span>
+      {node.sub && (
+        <span class="hidden text-xs leading-snug text-balance text-muted sm:block">{node.sub}</span>
+      )}
+    </div>
+  ))}
+</div>

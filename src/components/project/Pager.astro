@@ -1,0 +1,60 @@
+---
+// Earlier / Later at the foot of a project page (spec 3.2; redesign-1, the draft's `.pager`, and
+// S8): the projects just before and after this one in sortProjects order, each a card naming it.
+// Side by side from the md breakpoint, Later always in the right-hand column; stacked on phones,
+// where a long name such as "ScreensaverShoal" would not fit beside another. Later's card is
+// right-aligned in both, as in the draft. The first project has
+// no Earlier card and the last no Later card. The words come from content; the arrows are the
+// template's.
+interface Neighbour {
+  slug: string;
+  name: string;
+}
+
+interface Props {
+  earlier: Neighbour | undefined;
+  later: Neighbour | undefined;
+  /** site.yaml project_page.earlier and .later. */
+  earlierLabel: string;
+  laterLabel: string;
+  class?: string;
+}
+
+const { earlier, later, earlierLabel, laterLabel, class: className } = Astro.props;
+const card =
+  'grid min-h-target gap-1 rounded-surface border border-line bg-surface px-6 py-4 text-fg no-underline transition-transform duration-hover ease-spring hover:border-line-strong active:scale-press active:duration-press';
+const label = 'text-sm text-muted';
+const name = 'font-display text-lg leading-heading font-bold tracking-title wrap-anywhere';
+---
+
+{(earlier || later) && (
+  <nav
+    aria-label={`${earlierLabel} / ${laterLabel}`}
+    class:list={['grid gap-3 border-t border-line pt-6 md:grid-cols-2 md:gap-4', className]}
+    data-pager
+  >
+    {earlier && (
+      <a href={`/projects/${earlier.slug}/`} rel="prev" class={card} data-pager-earlier>
+        <span class={label}>
+          <span aria-hidden="true">← </span>
+          {earlierLabel}
+        </span>
+        <span class={name}>{earlier.name}</span>
+      </a>
+    )}
+    {later && (
+      <a
+        href={`/projects/${later.slug}/`}
+        rel="next"
+        class:list={[card, 'text-right md:col-start-2']}
+        data-pager-later
+      >
+        <span class={label}>
+          {laterLabel}
+          <span aria-hidden="true"> →</span>
+        </span>
+        <span class={name}>{later.name}</span>
+      </a>
+    )}
+  </nav>
+)}

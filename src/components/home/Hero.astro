@@ -1,0 +1,59 @@
+---
+// The hero: badge, name, lede, meta line, then the spectrum (3.3).
+//
+// The badge is Lab's pill, in its readable final state; S6 adds AnimatedShinyText's shimmer. It is
+// not a control, so it keeps the pill's
+// size; its text steps down to text-xs on phones so the pill stays one line at 390 px. The
+// page's peak-and-card highlight (./enhance.ts) finds the peaks inside [data-hero].
+import Spectrum from '../Spectrum.astro';
+import { BlurFade } from '../magicui/BlurFade';
+import DotPattern from '../magicui/DotPattern.astro';
+import { delay } from '../../styles/motion';
+import { words } from './format';
+
+interface Props {
+  badge: { show: boolean; text: string };
+  name: string;
+  lede: string;
+  meta: { role: string; where: string; langs: string };
+}
+
+const { badge, name, lede, meta } = Astro.props;
+---
+
+<header data-section="hero" data-hero class="relative isolate grid gap-4">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-80 mask-radial-at-top-left mask-radial-from-0% mask-radial-to-70%"
+  >
+    <DotPattern id="hero-dots" size={18} radius={1} class="text-line" />
+  </div>
+  {badge.show && (
+    <BlurFade client:load delay={delay.badge} className="justify-self-start">
+      <p class="relative inline-flex items-center overflow-hidden rounded-pill border border-line bg-surface px-3 py-1 text-xs text-muted after:pointer-events-none after:invisible after:absolute after:inset-0 after:bg-linear-to-r after:from-transparent after:via-fg/10 after:to-transparent after:bg-size-(--shimmer-size) after:bg-no-repeat motion-safe:after:visible motion-safe:after:animate-shiny-text sm:text-sm">
+        {badge.text}
+      </p>
+    </BlurFade>
+  )}
+  <h1 class="font-display text-display font-bold text-balance">
+    {words(name).map((word, i) => (
+      <>
+        {i > 0 && ' '}
+        <span class="whitespace-nowrap">{word}</span>
+      </>
+    ))}
+  </h1>
+  <BlurFade client:load delay={delay.lede}>
+    <p class="max-w-measure text-lg">{lede}</p>
+  </BlurFade>
+  <BlurFade client:load delay={delay.lede}>
+    <ul class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+      <li>{meta.role}</li>
+      <li>{meta.where}</li>
+      <li>{meta.langs}</li>
+    </ul>
+  </BlurFade>
+  <div class="mt-4 min-w-0">
+    <Spectrum />
+  </div>
+</header>

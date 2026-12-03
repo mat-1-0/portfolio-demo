@@ -1,0 +1,37 @@
+---
+// How a build runs: the section head, the paragraph (Lab: `trust`, then the text, whose
+// {agent-kit} is a link to the agent-kit project page, named as that project is), and the static
+// pipeline. Redesign-1 C2: the paragraph is body colour.
+import Pipeline from './Pipeline.astro';
+import SectionHead from './SectionHead.astro';
+import { splitAt, type PipelineWords } from './format';
+
+interface Props {
+  words: {
+    eyebrow: string;
+    heading: string;
+    trust: string;
+    text: string;
+    pipeline: PipelineWords;
+  };
+  /** The agent-kit project: its name and its page. */
+  agentKit: { name: string; href: string };
+}
+
+const { words, agentKit } = Astro.props;
+const [before, after] = splitAt(words.text, 'agent-kit');
+// The paragraph stays on one line below (prettier-ignore), so no white space gets in around the
+// link.
+const lead = `${words.trust} ${before}`;
+// The link sits in a line of text, so its hit area grows 12 px above and below.
+const link =
+  'relative text-accent underline underline-offset-link after:absolute after:inset-x-0 after:-inset-y-3';
+---
+
+<section data-section="method" aria-labelledby="method-heading" class="mt-section grid gap-6">
+  <SectionHead eyebrow={words.eyebrow} heading={words.heading} id="method-heading">
+    {/* prettier-ignore */}
+    <p class="max-w-measure">{lead}<a href={agentKit.href} class={link}>{agentKit.name}</a>{after}</p>
+  </SectionHead>
+  <Pipeline words={words.pipeline} />
+</section>

@@ -1,0 +1,43 @@
+---
+// The 404 page. Served by the host for any unknown address with status 404 (the
+// gates' server and Cloudflare Pages both answer with 404.html). On the base layout, kept out of
+// search results and the sitemap, with every word from site.yaml (not_found) and a link home.
+// Its canonical is /404, the address both hosts serve this file at.
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FooterLinks from '../components/FooterLinks.astro';
+import { fill } from '../content/derive';
+
+const site = (await getEntry('site', 'site'))?.data;
+if (!site) throw new Error('src/content/site.yaml did not load (collection "site")');
+const words = site.not_found;
+---
+
+<Base
+  title={`${words.title} · ${site.name}`}
+  description={words.description}
+  path="/404"
+  skipLabel={site.skip_link}
+  siteName={site.name}
+  noindex
+  class="gutter mx-auto box-content grid max-w-page content-start gap-4 pt-16 pb-8 sm:pt-24"
+>
+  <h1 class="font-display text-display font-bold text-balance">{words.heading}</h1>
+  <p class="max-w-measure text-lg">{words.text}</p>
+  <p>
+    <a
+      href="/"
+      class="inline-flex min-h-target items-center font-medium text-accent underline underline-offset-link"
+      data-home
+    >
+      {words.home}
+    </a>
+  </p>
+  <footer
+    slot="footer"
+    class="gutter mx-auto mt-18 box-content max-w-page pb-10 text-sm text-muted"
+  >
+    {fill(site.footer, { name: site.name })}
+    <FooterLinks />
+  </footer>
+</Base>

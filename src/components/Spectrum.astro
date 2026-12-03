@@ -1,0 +1,24 @@
+---
+// The spectrum, the hero figure on home (the specification;
+// redesign-1 S3): one peak per project, in start-date order, taller for projects that used more
+// Claude time; each peak is a link to the project's page. Drawn at build time (src/lib/spectrum/):
+// HTML labels at 12 px around an SVG trace, no client JavaScript. Every word comes from site.yaml
+// (spectrum) and the project files; the label layout reads its sizes from the tokens file.
+//
+// Layout: the figure is wider than the text column (up to --container-wide), centred on it, and
+// never wider than the screen less its gutters; nothing in it scrolls sideways. Its parent may be a
+// grid or flex item: the figure sets its own width.
+import { getCollection, getEntry } from 'astro:content';
+import { buildSpectrum, labelMetrics, spectrumHtml } from '../lib/spectrum';
+import { lightTokens } from '../styles/tokens';
+
+const site = await getEntry('site', 'site');
+if (!site) throw new Error('Spectrum: the site collection has no "site" entry (site.yaml).');
+const words = site.data.spectrum;
+const spectrum = buildSpectrum(await getCollection('projects'), {
+  shortLabels: words.short_labels,
+});
+const html = spectrumHtml(spectrum, { words, metrics: labelMetrics(lightTokens) });
+---
+
+<Fragment set:html={html} />

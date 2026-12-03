@@ -1,0 +1,83 @@
+---
+// The standard layout of a project page: the body of
+// /projects/<slug>/ for a project whose file has no `story` block, from the kind and start date to the
+// write-up beside the facts panel. [slug].astro chooses it and adds the back link above, and
+// Earlier / Later and the footer below. In page order: the kicker (kind, start date), the name (the
+// h1), the summary, the stack and tags; the screenshot gallery, only with shots; the write-up (the
+// slot, the file's Markdown body) beside the facts panel.
+//
+// It was the standard branch of [slug].astro until P2b gave every real project a story block,
+// and moved here so the layout stays tested by a fixture project (tests/project/standard-page.test.ts;
+//: a page without the fields renders as it always did). The markup is the old branch's,
+// unchanged. Every word comes from the project file and site.yaml's project_page templates.
+import type { ImageMetadata } from 'astro';
+import Gallery from './Gallery.astro';
+import { fill, longDate } from '../../content/derive';
+
+interface Props {
+  project: {
+    name: string;
+    kind: string;
+    start: Date;
+    summary: string;
+    stack: string;
+    tags: string[];
+    facts: { label: string; value: string }[];
+    shots: { file: ImageMetadata; caption: string; alt: string }[];
+  };
+  /** site.yaml's project_page.kicker ("{kind} · started {date}"). */
+  kicker: string;
+  /** site.yaml's project_page.gallery: the gallery's accessible name. */
+  gallery: string;
+}
+
+const { project: data, kicker, gallery } = Astro.props;
+
+// The kicker template ("{kind} · started {date}") around the date, so the date can be a <time>.
+const [beforeDate = '', ...afterDate] = kicker.split('{date}');
+const kickerParts = [beforeDate, ...afterDate].map((part) => fill(part, { kind: data.kind }));
+const startIso = data.start.toISOString().slice(0, 10);
+---
+
+<header class="mt-8 grid gap-4 md:mt-12">
+  <p class="font-mono text-xs text-muted" data-kicker>
+    {kickerParts.map((part, i) => (
+      <>
+        {i > 0 && (
+          <time datetime={startIso} class="tabular-nums">
+            {longDate(data.start)}
+          </time>
+        )}
+        {part}
+      </>
+    ))}
+  </p>
+  <h1 class="font-display text-display font-bold text-balance wrap-break-word">{data.name}</h1>
+  <p class="max-w-measure text-lg">{data.summary}</p>
+  <p class="text-sm text-muted" data-tags>
+    <span class="mr-2 font-medium text-fg">{data.stack}</span>
+    {data.tags.join(' · ')}
+  </p>
+</header>
+
+{
+  /* Only with shots: a page without them gets no gallery and none of its script. */
+  data.shots.length > 0 && <Gallery shots={data.shots} label={gallery} class="mt-8 md:mt-12" />
+}
+
+<div class="mt-8 grid items-start gap-8 md:mt-12 md:grid-cols-facts md:gap-12">
+  <div
+    class="grid gap-4 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-link [&>*]:max-w-measure"
+    data-writeup
+  >
+    <slot />
+  </div>
+  <dl class="grid gap-4 rounded-surface border border-line bg-surface p-6" data-facts>
+    {data.facts.map((fact) => (
+      <div>
+        <dt class="text-sm text-muted">{fact.label}</dt>
+        <dd class="font-medium tabular-nums">{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+</div>

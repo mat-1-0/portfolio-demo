@@ -1,0 +1,112 @@
+site:
+  name: "Mathieu Servan-Schreiber"
+  description: "MSci Physics and Chemistry student at St Andrews who designs and directs AI-agent systems that build and verify scientific software."
+  skip_link: "Skip to content"
+
+  badge:
+    show: false
+    text: "Selected projects"
+  lede: "I'm a second-year MSci student who builds scientific software with teams of AI agents. I write the specification, the agents write the code, and an independent auditor checks every stage before it counts as done."
+  meta:
+    role: "MSci Physics & Chemistry · University of St Andrews"
+    where: "Geneva / St Andrews"
+    langs: "French · English"
+  spectrum:
+    caption: "Absorbance ∝ Claude usage"
+    figure: "Fig. 1: projects in the order they started"
+    axis_start: "4000"
+    axis_title: "Wavenumber (cm⁻¹) · earlier → later"
+    axis_end: "400"
+    description: "Stylised infrared spectrum: one peak per project, in the order they started, taller for projects that used more Claude time"
+    short_labels:
+      screensavershoal: "Shoal"
+
+  projects:
+    eyebrow: "Selected work, November 2026"
+    heading: "Projects"
+    intro: "In the order I started them. Open any card for its own page with details and screenshots. The code lives in private repositories, and I'm happy to walk through it on a call."
+    read_more: "Read more"
+    read_more_shots_one: "Read more · {n} screenshot"
+    read_more_shots_other: "Read more · {n} screenshots"
+
+  method:
+    eyebrow: "Method"
+    heading: "How a build runs"
+    trust: "What interests me most is the trust problem: how you know that what an AI system produced is actually correct."
+    text: "So a spec builder agent and I write the spec and tests, a conductor plans the stages, builders work in parallel behind automated gates, and an auditor with no stake in the build signs off. This is {agent-kit}."
+    pipeline:
+      spec_builder:
+        label: "spec builder"
+        sub: "writes the spec and tests with me"
+      conductor:
+        label: "conductor"
+        sub: "plans the stages"
+      builder:
+        label: "builder"
+      auditor:
+        label: "auditor"
+        sub: "checks the evidence"
+
+  background:
+    eyebrow: "Background"
+    heading: "Education and experience"
+
+  contact:
+    eyebrow: "Contact"
+    heading: "Get in touch"
+    imprint_link: "Imprint"
+  links:
+    linkedin:
+      label: "LinkedIn"
+      url: "https://www.linkedin.com/in/mathieu-servan-schreiber-0b226a293"
+    github:
+      label: "GitHub"
+      url: "https://github.com/mat-1-0"
+  public_repositories: []
+
+  project_page:
+    kicker: "{kind} · started {date}"
+    position: "Project {i} of {n}"
+    earlier: "Earlier"
+    later: "Later"
+    skip: "Skip to content"
+    gallery: "Screenshots"
+    story:
+      kicker: "{name} · {kind} · started {date}"
+      buttons:
+        shots_one: "See {n} screenshot"
+        shots_many: "See {n} screenshots"
+        flow: "How it works"
+      problem:
+        heading: "The problem"
+      highlights:
+        eyebrow: "Highlights"
+        heading: "What it does"
+      flow:
+        eyebrow: "Pipeline"
+        heading: "How it works"
+      hood:
+        eyebrow: "The details"
+        heading: "Under the hood"
+      numbers:
+        eyebrow: "By the numbers"
+        note: "Built with {agent-kit}: a written spec, parallel builders and independent audits."
+      next:
+        heading: "What's next"
+
+  not_found:
+    title: "Page not found"
+    description: "This page does not exist. The portfolio's home page lists every project."
+    heading: "Page not found"
+    text: "There is nothing at this address. It may have moved, or the link may be wrong."
+    home: "Back to the home page"
+
+  og_image:
+    home_alt: "{name}. {description}"
+    project_alt: "{name}: {summary}"
+
+  footer: "© 2026 {name}"
+
+  legal_links:
+    privacy: "Privacy"
+    imprint: "Imprint"

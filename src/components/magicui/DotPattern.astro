@@ -1,0 +1,27 @@
+---
+// DotPattern (Magic UI, MIT; THIRD_PARTY.md), adapted: the dot grid as a static SVG pattern,
+// with no script (nothing in it moves, so it is no island; the prototype's `glow` option, which
+// pulses the dots, is not used). Decorative: hidden from assistive technology and not clickable.
+// The dots take the text colour of the element's `text-*` class (`currentColor`); place it as the
+// child of a box that positions it (a `relative isolate` parent, `-z-10`, a mask to fade it out).
+interface Props {
+  /** Distance between dot centres, in px. */
+  size?: number;
+  /** Dot radius, in px. */
+  radius?: number;
+  /** Must be unique on the page: the pattern's id. */
+  id: string;
+  class?: string;
+}
+
+const { size = 16, radius = 0.8, id, class: className } = Astro.props;
+---
+
+<svg aria-hidden="true" class:list={['block size-full', className]}>
+  <defs>
+    <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse">
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="currentColor"></circle>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+</svg>

@@ -1,0 +1,46 @@
+---
+// Projects on home: the section head, then one card per project in start-date order.
+// The order comes from the page (src/content/order.ts, sortProjects, the only ordering). Two
+// columns from the sm breakpoint; when the count is odd the last card spans both (Lab.tsx).
+import ProjectCard from './ProjectCard.astro';
+import SectionHead from './SectionHead.astro';
+
+interface Card {
+  slug: string;
+  name: string;
+  kind: string;
+  start: Date;
+  stack: string;
+  tags: string[];
+  summary: string;
+  shots: number;
+}
+
+interface Props {
+  words: { eyebrow: string; heading: string; intro: string };
+  readMore: { none: string; one: string; other: string };
+  /** In start-date order. */
+  cards: Card[];
+}
+
+const { words, readMore, cards } = Astro.props;
+const spanLast = cards.length % 2 === 1;
+---
+
+<section
+  id="work"
+  data-section="projects"
+  aria-labelledby="work-heading"
+  class="mt-section grid scroll-mt-6 gap-6"
+>
+  <SectionHead eyebrow={words.eyebrow} heading={words.heading} id="work-heading">
+    <p class="max-w-measure">{words.intro}</p>
+  </SectionHead>
+  <ul class="grid gap-4 sm:grid-cols-2">
+    {cards.map((card, i) => (
+      <li class:list={[spanLast && i === cards.length - 1 && 'sm:col-span-2']}>
+        <ProjectCard {...card} readMore={readMore} />
+      </li>
+    ))}
+  </ul>
+</section>

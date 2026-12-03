@@ -1,0 +1,14 @@
+# Line endings: LF in the repository and in every checkout, so the format check (Prettier,
+# endOfLine lf) gives the same answer in the main checkout and in agent worktrees.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

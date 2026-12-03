@@ -1,0 +1,17 @@
+cv:
+  entries:
+    - when: "2025–2030"
+      what: "University of St Andrews"
+      note: "MSci Physics and Chemistry, second year"
+    - when: "2025"
+      what: "International School of Geneva, La Grande Boissière"
+      note: "IB Diploma. HL Mathematics, Chemistry, Physics"
+    - when: "2026"
+      what: "Junior coach, Ecolint camps"
+      note: "Three-week cooking camp for children aged 9 to 13"
+    - when: "2020–2024"
+      what: "Veterinary assistant, Geneva"
+      note: "Part time alongside school, four years"
+    - when: "Courses"
+      what: "Python 3 and pandas (Codecademy)"
+      note: "Machine learning summer camp, iD Tech, 2023"

@@ -1,0 +1,47 @@
+legal:
+  publish: true
+
+  privacy_list:
+    cookies: []
+    storage: []
+    third_party_hosts: []
+
+  privacy:
+    title: "Privacy"
+    description: "What this website does and does not do with a visitor's data."
+    heading: "Privacy"
+    sections:
+      - heading: "In short"
+        text:
+          - "This website sets no cookies, stores nothing in your browser, runs no analytics and loads nothing from any other website."
+      - heading: "What your browser loads"
+        text:
+          - "Every page, script, style sheet, font and image comes from {site_url} itself. The fonts (Bricolage Grotesque, IBM Plex Sans and IBM Plex Mono) are files on this site, not loaded from a font service."
+          - "There are no advertising or tracking scripts, no embedded videos, maps or social-media buttons, and no contact form."
+      - heading: "Cookies and browser storage"
+        text:
+          - "The site sets no cookies and writes nothing to local storage, session storage or IndexedDB."
+      - heading: "Hosting"
+        text:
+          - "The site is hosted on Cloudflare Pages. As the host, Cloudflare receives the technical data every web request carries, such as your IP address and your browser's request headers, and handles it under its own privacy policy. This site does not receive or keep that data. Cloudflare also adds two response headers, Report-To and NEL, that point to its own reporting address (a.nel.cloudflare.com). A browser that supports Network Error Logging may therefore send Cloudflare a report when a request to this site fails; successful requests are not reported. This site receives none of these reports."
+      - heading: "Links to other websites"
+        text:
+          - "The pages link to LinkedIn and GitHub. Following such a link takes you to that website, which has its own privacy policy. Nothing from those websites is loaded on this one."
+      - heading: "This note"
+        text:
+          - "Last updated 2 December 2026, for v1.0.1 of this site."
+
+  imprint:
+    title: "Imprint"
+    description: "Who is responsible for this website, and how to reach them."
+    heading: "Imprint"
+    sections:
+      - heading: "Responsible for this website"
+        text:
+          - "Mathieu Servan-Schreiber, MSci Physics and Chemistry student, University of St Andrews."
+      - heading: "Content"
+        text:
+          - "The pages describe the owner's own projects. The code lives in private repositories and is not published here."
+      - heading: "Website"
+        text:
+          - "{site_url}, hosted on Cloudflare Pages."

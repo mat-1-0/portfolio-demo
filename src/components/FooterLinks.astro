@@ -1,0 +1,26 @@
+---
+// The links to the privacy note and the imprint: the one place that writes them.
+// Every page's footer holds this component, so no page can miss them. The words are site.yaml's
+// `legal_links`; nothing is written while `publish` is false, so the switch still decides whether
+// any link exists (publishedLegal, the same function the route uses).
+import { getEntry } from 'astro:content';
+import { publishedLegal } from '../content/derive';
+
+const legal = (await getEntry('legal', 'legal'))?.data;
+const site = (await getEntry('site', 'site'))?.data;
+if (!legal || !site) throw new Error('src/content did not load (collections "legal", "site")');
+const docs = publishedLegal(legal);
+---
+
+{docs.length > 0 && (
+  <div class="flex flex-wrap gap-x-6" data-footer-legal>
+    {docs.map((doc) => (
+      <a
+        href={`/${doc}/`}
+        class="inline-flex min-h-target min-w-target items-center underline underline-offset-link"
+      >
+        {site.legal_links[doc]}
+      </a>
+    ))}
+  </div>
+)}

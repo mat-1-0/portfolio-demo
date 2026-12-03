@@ -1,0 +1,58 @@
+---
+// One project card on home: Lab's card in its readable final state, a link to the
+// project's page. S6 wraps it in MagicCard's spotlight. Restyled by redesign-1:
+//   C1 mono only for the date; C3 the date loses the accent, which marks only the "Read more"
+//   action; C5 hover lifts by transform with the shadow fading in by opacity (`shadow-fade`), a
+//   press shrinks it, the border colour changes at once; C6 stack and tags are one line of text;
+//   C7 tabular numbers in the date.
+//
+// data-project is the spectrum's hover contract: ./enhance.ts
+// sets data-lit on the card while its peak is hovered or focused, and the outline below shows it.
+import { fill, shortDate } from '../../content/derive';
+import { isoDay } from './format';
+
+interface Props {
+  slug: string;
+  name: string;
+  kind: string;
+  start: Date;
+  stack: string;
+  tags: string[];
+  summary: string;
+  shots: number;
+  readMore: { none: string; one: string; other: string };
+}
+
+const { slug, name, kind, start, stack, tags, summary, shots, readMore } = Astro.props;
+// C6: the stack, then the tags, as one line of text (kept on one line below with prettier-ignore,
+// so no white space gets in after the stack).
+const tagLine = tags.map((tag) => ` · ${tag}`).join('');
+const more =
+  shots === 0 ? readMore.none : fill(shots === 1 ? readMore.one : readMore.other, { n: shots });
+---
+
+<a
+  href={`/projects/${slug}/`}
+  data-card
+  data-project={slug}
+  class="group relative isolate grid h-full shadow-fade content-start gap-3 rounded-surface border border-line bg-surface p-6 transition-transform duration-hover ease-spring hover:-translate-y-lift hover:border-line-strong active:scale-press active:duration-press data-lit:outline-(length:--focus-ring-width) data-lit:outline-offset-(--focus-ring-offset) data-lit:outline-accent data-lit:outline-solid"
+>
+  <span
+    aria-hidden="true"
+    data-spotlight
+    class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] opacity-0 transition-opacity duration-spotlight ease-out [background:radial-gradient(var(--motion-spotlight-size)_circle_at_var(--spotlight-x)_var(--spotlight-y),var(--color-soft),transparent)] group-hover:opacity-(--motion-spotlight-opacity)"
+  ></span>
+  <p class="flex items-baseline justify-between gap-3 text-sm text-muted">
+    <span>{kind}</span>
+    <time datetime={isoDay(start)} class="font-mono text-xs tabular-nums">
+      {shortDate(start)}
+    </time>
+  </p>
+  <h3 class="font-display text-lg leading-heading font-bold tracking-title">{name}</h3>
+  <p>{summary}</p>
+  {/* prettier-ignore */}
+  <p class="text-sm leading-snug text-muted"><span class="text-fg">{stack}</span>{tagLine}</p>
+  <span class="text-sm font-medium text-accent underline-offset-link group-hover:underline">
+    {more + ' →'}
+  </span>
+</a>

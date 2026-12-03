@@ -1,0 +1,118 @@
+---
+// A project's own page, /projects/<slug>/, one per file in src/content/projects/ (spec 3.2; M4;
+// S4a). In page order: a back link to home and the project's place ("Project i of n"); the kind
+// and start date, the name, the summary, the stack and tags; the screenshot gallery; the write-up
+// (the file's Markdown body) beside the facts panel; Earlier / Later; the footer. Every word comes
+// from content: the project file and site.yaml (its project_page templates, the site's name and
+// footer). The order is sortProjects' and nothing else's.
+//
+// A project whose file has a `story` block gets the pitch layout (components/project/Story.astro;
+// spec 3.2; P2a, P2b: every real project but agent-kit); a project without the block gets the
+// standard layout (components/project/StandardPage.astro, moved out of this file in P2b, markup
+// unchanged): the same route, the same back link, Earlier / Later and footer.
+//
+// The look is redesign-1's project page, built on the
+// prototype's structure (reference/prototype/src/variants/Lab.tsx, ProjectPage), in tokens only.
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FooterLinks from '../../components/FooterLinks.astro';
+import Pager from '../../components/project/Pager.astro';
+import StandardPage from '../../components/project/StandardPage.astro';
+import Story from '../../components/project/Story.astro';
+import { hasStandardPage } from '../../components/project/pages';
+import { placeOf } from '../../components/project/sequence';
+import { sortProjects } from '../../content/order';
+import { fill } from '../../content/derive';
+import { ogImagePath } from '../../lib/og/paths';
+
+// The page list: every project in the ordering, except those with a dedicated page of their own
+//. The places and the Earlier / Later links are counted on the
+// whole ordering, so a neighbour of such a project still links to its /projects/<slug>/.
+export const getStaticPaths = (async () => {
+  const projects = sortProjects(await getCollection('projects'));
+  const link = (p: (typeof projects)[number] | undefined) =>
+    p && { slug: p.data.slug, name: p.data.name };
+  return projects
+    .map((project, index) => {
+      const place = placeOf(projects, index);
+      return {
+        params: { slug: project.data.slug },
+        props: {
+          project,
+          earlier: link(place.earlier),
+          later: link(place.later),
+          position: place.position,
+          total: place.total,
+        },
+      };
+    })
+    .filter((path) => hasStandardPage(path.params.slug));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { project, earlier, later, position, total } = Astro.props;
+const site = (await getEntry('site', 'site'))?.data;
+if (!site) throw new Error('src/content/site.yaml did not load (collection "site")');
+const page = site.project_page;
+const { data } = project;
+const { Content } = await render(project);
+const { story } = data;
+const names = Object.fromEntries(
+  (await getCollection('projects')).map((p) => [p.data.slug, p.data.name]),
+);
+---
+
+<Base
+  title={`${data.name} · ${site.name}`}
+  description={data.summary}
+  path={`/projects/${data.slug}/`}
+  skipLabel={page.skip}
+  ogImage={ogImagePath(`/projects/${data.slug}/`)}
+  ogImageAlt={fill(site.og_image.project_alt, { name: data.name, summary: data.summary })}
+  ogType="article"
+  siteName={site.name}
+  class="gutter mx-auto box-content max-w-page pt-9 pb-8"
+>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+    <a
+      href="/"
+      class="inline-flex min-h-target items-center font-medium text-accent no-underline underline-offset-link hover:underline"
+      data-back
+    >
+      <span aria-hidden="true">←&nbsp;</span>
+      {site.name}
+    </a>
+    <p class="text-muted tabular-nums" data-position>
+      {fill(page.position, { i: position, n: total })}
+    </p>
+  </div>
+
+  {story ? (
+    <Story project={{ ...data, story }} labels={page.story} gallery={page.gallery} names={names}>
+      <Content />
+    </Story>
+  ) : (
+    <StandardPage project={data} kicker={page.kicker} gallery={page.gallery}>
+      <Content />
+    </StandardPage>
+  )}
+
+  <Pager
+    earlier={earlier}
+    later={later}
+    earlierLabel={page.earlier}
+    laterLabel={page.later}
+    class="mt-18"
+  />
+
+  <footer
+    slot="footer"
+    data-section="footer"
+    class="gutter mx-auto mt-10 box-content max-w-page pb-8 text-sm text-muted"
+  >
+    {fill(site.footer, { name: site.name })}
+    <FooterLinks />
+  </footer>
+</Base>

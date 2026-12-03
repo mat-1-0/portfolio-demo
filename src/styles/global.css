@@ -1,0 +1,62 @@
+/*
+ * The site's stylesheet, loaded by the base layout (src/layouts/Base.astro). It holds no values of
+ * its own: the look is in ./tokens.css, the motion in ./motion.css, and the rules below use
+ * only their tokens.
+ *
+ * Tailwind scans src/ only (`source`): the prototype in reference/, the documents and the tests
+ * hold class names the site never uses.
+ */
+@import 'tailwindcss' source('..');
+@import './tokens.css';
+@import './motion.css';
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-size: var(--text-md);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-accent);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-focus);
+  }
+}
+
+/* The page's side gutter, at least the safe area on notched screens (prototype `.gutter`). */
+@utility gutter {
+  padding-left: max(var(--spacing-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--spacing-gutter), env(safe-area-inset-right, 0px));
+}
+
+/*
+ * T7: the lift shadow appears by fading its opacity, never by animating the shadow itself
+ *. Put `shadow-fade` on a card or panel; it shows on hover and on
+ * keyboard focus within. Under reduced motion the fade's duration is zero (motion.css).
+ */
+@utility shadow-fade {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--hairline) * -1);
+    border-radius: inherit;
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-duration-hover) var(--ease-out);
+  }
+
+  &:hover::after,
+  &:focus-within::after {
+    opacity: 1;
+  }
+}

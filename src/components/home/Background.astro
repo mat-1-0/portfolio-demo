@@ -1,0 +1,32 @@
+---
+// Education and experience: cv.yaml's entries in order, Lab's two-column list (date,
+// then the entry and its note) from the sm breakpoint. Redesign-1 C1: the dates are data, in mono;
+// C7: tabular numbers.
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  words: { eyebrow: string; heading: string };
+  entries: { when: string; what: string; note: string }[];
+}
+
+const { words, entries } = Astro.props;
+---
+
+<section
+  data-section="background"
+  aria-labelledby="background-heading"
+  class="mt-section grid gap-4"
+>
+  <SectionHead eyebrow={words.eyebrow} heading={words.heading} id="background-heading" />
+  <dl class="grid">
+    {entries.map((entry) => (
+      <div class="grid gap-1 border-t border-line py-3 sm:grid-cols-cv sm:gap-6">
+        <dt class="font-mono text-sm text-muted tabular-nums">{entry.when}</dt>
+        <dd>
+          {entry.what}
+          <span class="block text-sm text-muted">{entry.note}</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>

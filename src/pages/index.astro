@@ -1,0 +1,105 @@
+---
+// Home: hero with the spectrum, stats, Projects, How a build runs,
+// Education and experience, Get in touch, footer, in that order. Static HTML from content: every
+// word and number comes from src/content/ (site.yaml, cv.yaml, stats.yaml, the project files).
+// The look is Lab's restyled by redesign-1's C1-C9, with the theme tokens only.
+// The Magic UI parts are in their readable final state; S6 adds their motion.
+//
+// One script: ../components/home/enhance.ts (peak and card lighting each other, and the
+// cards' spotlight). The page reads in full without it.
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import FooterLinks from '../components/FooterLinks.astro';
+import Background from '../components/home/Background.astro';
+import Contact from '../components/home/Contact.astro';
+import Hero from '../components/home/Hero.astro';
+import Method from '../components/home/Method.astro';
+import Projects from '../components/home/Projects.astro';
+import Stats from '../components/home/Stats.astro';
+import { fill, publishedLegal, resolveStats } from '../content/derive';
+import { sortProjects } from '../content/order';
+import { PROJECT_COUNT } from '../content/schema';
+import { ogImagePath } from '../lib/og/paths';
+
+const [siteEntry, cvEntry, statsEntry, legalEntry] = await Promise.all([
+  getEntry('site', 'site'),
+  getEntry('cv', 'cv'),
+  getEntry('stats', 'stats'),
+  getEntry('legal', 'legal'),
+]);
+if (!siteEntry || !cvEntry || !statsEntry || !legalEntry) {
+  throw new Error(
+    'home: site.yaml, cv.yaml, stats.yaml and legal.yaml must each load (src/content.config.ts)',
+  );
+}
+const site = siteEntry.data;
+// The imprint's path the way FooterLinks writes it: from publishedLegal, not typed here.
+const imprintDoc = publishedLegal(legalEntry.data).find((doc) => doc === 'imprint');
+const projects = sortProjects(await getCollection('projects'));
+
+const stored = statsEntry.data.items;
+const stats = resolveStats(stored, projects.length).map((stat, i) => ({
+  ...stat,
+  counted: stored[i]?.value === PROJECT_COUNT,
+}));
+
+const agentKit = projects.find((p) => p.data.slug === 'agent-kit');
+if (!agentKit) throw new Error('home: the method paragraph links to the agent-kit project (3.6)');
+
+const cards = projects.map(({ data }) => ({
+  slug: data.slug,
+  name: data.name,
+  kind: data.kind,
+  start: data.start,
+  stack: data.stack,
+  tags: data.tags,
+  summary: data.summary,
+  shots: data.shots.length,
+}));
+---
+
+<Base
+  title={site.name}
+  description={site.description}
+  path="/"
+  ogImage={ogImagePath('/')}
+  ogImageAlt={fill(site.og_image.home_alt, { name: site.name, description: site.description })}
+  skipLabel={site.skip_link}
+  siteName={site.name}
+  class="gutter mx-auto box-content max-w-page pt-12 sm:pt-16"
+>
+  <Hero badge={site.badge} name={site.name} lede={site.lede} meta={site.meta} />
+  <Stats items={stats} />
+  <Projects
+    words={site.projects}
+    readMore={{
+      none: site.projects.read_more,
+      one: site.projects.read_more_shots_one,
+      other: site.projects.read_more_shots_other,
+    }}
+    cards={cards}
+  />
+  <Method
+    words={site.method}
+    agentKit={{ name: agentKit.data.name, href: `/projects/${agentKit.data.slug}/` }}
+  />
+  <Background words={site.background} entries={cvEntry.data.entries} />
+  <Contact
+    words={site.contact}
+    imprint={imprintDoc ? { href: `/${imprintDoc}/`, label: site.contact.imprint_link } : null}
+    links={[site.links.linkedin, site.links.github]}
+  />
+  <footer
+    slot="footer"
+    data-section="footer"
+    class="gutter mx-auto mt-18 box-content max-w-page pb-10 text-sm text-muted sm:pb-12"
+  >
+    {fill(site.footer, { name: site.name })}
+    <FooterLinks />
+  </footer>
+  <script>
+    import { enhanceHome } from '../components/home/enhance';
+
+    enhanceHome();
+  </script>
+</Base>

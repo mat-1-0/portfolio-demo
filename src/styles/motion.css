@@ -1,0 +1,186 @@
+/*
+ * The motion module: every duration, delay, easing, distance and spring of the site's motion, in
+ * one place. Values: redesign-1's T8 for the interface's own
+ * response (press, hover, state changes, from the drafts' token block in
+ * reference/redesign-1/home.html), and the prototype's Magic UI settings for the components spec
+ * 3.5 keeps (reference/prototype/src/components/magicui/, as Lab.tsx calls them).
+ *
+ * CSS reads them as Tailwind theme variables (`duration-press`, `ease-spring`, `active:scale-press`,
+ * `hover:-translate-y-lift`, `animate-shiny-text`, or `var(--...)`). TypeScript islands import
+ * ./motion.ts, which parses this file and hands out typed numbers (seconds, pixels, bezier tuples,
+ * an easing function) for `motion`. Change a value here and both follow. Keep one declaration per
+ * line; ./motion.ts names every variable it reads and a unit test fails when one is missing or
+ * malformed.
+ *
+ * Reduced motion: the block at the end zeroes every duration and delay, the press
+ * scale and the hover lift, and ends any CSS animation at once; islands check
+ * `prefers-reduced-motion` themselves before animating.
+ */
+
+@theme {
+  --ease-*: initial;
+  --animate-*: initial;
+
+  /* Durations. */
+  /* T8: a press (`:active`) answers in 90 ms. */
+  --transition-duration-press: 90ms;
+  /* T8: hover lift and the shadow's fade. */
+  --transition-duration-hover: 200ms;
+  /* T8: a state change, such as the Copy label's cross-fade. */
+  --transition-duration-state: 260ms;
+  /* BlurFade's entrance (`duration` 0.4). */
+  --transition-duration-entrance: 0.4s;
+  /* MagicCard's spotlight fading in on hover (`transition-opacity duration-300`). */
+  --transition-duration-spotlight: 300ms;
+  /* AnimatedBeam on the pipeline (Lab passes `duration: 3.5`). */
+  --transition-duration-beam: 3.5s;
+  /* BorderBeam round the contact card (Lab passes `duration={9}`). */
+  --transition-duration-border-beam: 9s;
+  /* AnimatedShinyText: one shimmer cycle (`shiny-text 8s infinite`) and its sweep transition. */
+  --transition-duration-shimmer: 8s;
+  --transition-duration-shimmer-sweep: 1s;
+  /* What reduced motion leaves of any CSS animation or transition (prototype index.css). */
+  --transition-duration-instant: 0.001ms;
+
+  /* Delays. */
+  /* BlurFade adds this to every delay it is given (`delay: 0.04 + delay`). */
+  --transition-delay-entrance: 0.04s;
+  /* The hero's stagger: badge, name, lede (Lab's BlurFade delays).: never the hero h1. */
+  --transition-delay-badge: 0.05s;
+  --transition-delay-name: 0.12s;
+  --transition-delay-lede: 0.2s;
+  /* A project page's header (`delay={0.02}`). */
+  --transition-delay-project-header: 0.02s;
+  /* The pipeline's beams: each builder 0.4 s after the last; the beams to the auditor from 1.2 s. */
+  --transition-delay-beam-step: 0.4s;
+  --transition-delay-beam-return: 1.2s;
+
+  /* Easings. */
+  /* T8: state changes and fades. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  /* T8: a critically damped spring, no bounce, for press and lift. */
+  --ease-spring: linear(
+    0,
+    0.066,
+    0.202,
+    0.354,
+    0.494,
+    0.614,
+    0.711,
+    0.786,
+    0.844,
+    0.887,
+    0.919,
+    0.942,
+    0.959,
+    0.971,
+    0.98,
+    0.986,
+    1
+  );
+  /* motion's "easeOut", BlurFade's entrance. */
+  --ease-entrance: cubic-bezier(0, 0, 0.58, 1);
+  /* AnimatedBeam's gradient (easeOutExpo). */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* AnimatedShinyText's background-position transition. */
+  --ease-shimmer: cubic-bezier(0.6, 0.6, 0, 1);
+  /* BorderBeam's travel round the border (`ease: "linear"`). */
+  --ease-linear: cubic-bezier(0, 0, 1, 1);
+  /* Tailwind's `transition-*` classes without a duration or easing of their own. */
+  --default-transition-duration: var(--transition-duration-hover);
+  --default-transition-timing-function: var(--ease-out);
+
+  /* Press and lift (T8). */
+  /* A pressed control shrinks to 98% (`active:scale-press`). */
+  --scale-press: 0.98;
+  /* A hovered card rises 0.125rem (`hover:-translate-y-lift`). */
+  --spacing-lift: 0.125rem;
+
+  /* Distances, in px. */
+  /* BlurFade: travel (`offset` 6, coming down) and blur (`blur` "6px") of the entrance. */
+  --motion-entrance-offset: 6px;
+  --motion-entrance-blur: 6px;
+  /* BlurFade's in-view margin (`inViewMargin` "-50px"), for entrances that wait to be seen. */
+  --motion-in-view-margin: -50px;
+  /* AnimatedShinyText: width of the shine (`shimmerWidth` 100). */
+  --motion-shimmer-width: 100px;
+  /* ...and its background size (`bg-size-[var(--shiny-width)_100%]`): the shine, full height. */
+  --shimmer-size: var(--motion-shimmer-width) 100%;
+  /* MagicCard: the spotlight's radius (`gradientSize` 200) and opacity (Lab: 0.6). */
+  --motion-spotlight-size: 200px;
+  --motion-spotlight-opacity: 0.6;
+  /* BorderBeam: length of the beam (Lab: `size={90}`). */
+  --motion-border-beam-size: 90px;
+  /* AnimatedBeam: the outer beams' bow on the pipeline (`curvature={(1 - i) * 30}`). */
+  --motion-beam-curvature: 30px;
+
+  /* Springs (unitless, as `motion` takes them). NumberTicker counting up. */
+  --motion-spring-ticker-stiffness: 100;
+  --motion-spring-ticker-damping: 60;
+
+  /* Animations. */
+  --animate-shiny-text: shiny-text var(--transition-duration-shimmer) infinite;
+
+  @keyframes shiny-text {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--motion-shimmer-width)) 0;
+    }
+    30%,
+    60% {
+      background-position: calc(100% + var(--motion-shimmer-width)) 0;
+    }
+  }
+}
+
+/*
+ * Reduced motion: every duration and delay, the
+ * press scale and the lift. --transition-duration-instant stays 0.001ms, the floor the rule below
+ * uses, so `transitionend` and `animationend` still fire for scripts that wait on them.
+ */
+@layer theme {
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    :host {
+      --transition-duration-press: 0s;
+      --transition-duration-hover: 0s;
+      --transition-duration-state: 0s;
+      --transition-duration-entrance: 0s;
+      --transition-duration-spotlight: 0s;
+      --transition-duration-beam: 0s;
+      --transition-duration-border-beam: 0s;
+      --transition-duration-shimmer: 0s;
+      --transition-duration-shimmer-sweep: 0s;
+      --transition-delay-entrance: 0s;
+      --transition-delay-badge: 0s;
+      --transition-delay-name: 0s;
+      --transition-delay-lede: 0s;
+      --transition-delay-project-header: 0s;
+      --transition-delay-beam-step: 0s;
+      --transition-delay-beam-return: 0s;
+      --scale-press: 1;
+      --spacing-lift: 0;
+    }
+  }
+}
+
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Any CSS animation or transition, the ones written with a raw value too, ends at once. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: var(--transition-duration-instant) !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: var(--transition-duration-instant) !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

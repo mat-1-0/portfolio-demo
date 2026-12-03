@@ -1,0 +1,110 @@
+---
+// The base layout of every page. It writes the document shell: language,
+// title and description, the canonical and Open Graph URLs (from the site address in
+// astro.config.mjs, through Astro's `site`), the theme colour for light and dark (from the tokens),
+// the self-hosted fonts and their preloads, the stylesheet, and a skip link to the page's <main>.
+//
+// It reads no content and holds no visible words: every string comes in as a prop, so the pages
+// pass their own and never edit this file. Slots: the default slot is the page's
+// content, inside <main id="main">; `head` adds elements to <head> (structured data and the like);
+// `footer` is rendered after </main>, so a page's footer is a landmark of its own (contentinfo).
+import '../styles/global.css';
+import { PRELOAD_FONTS } from '../styles/fonts';
+import { colors } from '../styles/tokens';
+
+interface Props {
+  /** The page's title: <title> and og:title. */
+  title: string;
+  /** The meta description and og:description. */
+  description: string;
+  /** The page's own path on the site, such as "/" or "/projects/voxelgame/": the canonical URL. */
+  path: string;
+  /** The text of the skip link to the main content (from content). */
+  skipLabel: string;
+  /** The Open Graph image: a path on the site, such as "/og/home.png". */
+  ogImage?: string;
+  /** The Open Graph image's alt text. */
+  ogImageAlt?: string;
+  /** og:type: "website" for home, "article" for a project page. */
+  ogType?: 'website' | 'article';
+  /** og:site_name (from content). */
+  siteName?: string;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
+  /** The page's language, for <html lang>. */
+  lang?: string;
+  /** Classes for <main>: the page's column and spacing. */
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  skipLabel,
+  ogImage,
+  ogImageAlt,
+  ogType = 'website',
+  siteName,
+  noindex = false,
+  lang = 'en',
+  class: mainClass,
+} = Astro.props;
+
+const site = Astro.site;
+if (!site) throw new Error('Base.astro: astro.config.mjs sets no `site` (SITE)');
+const onSite = (p: string, what: string) => {
+  if (!p.startsWith('/') || p.startsWith('//')) {
+    throw new Error(`Base.astro: ${what} must be a path on the site starting with "/": "${p}"`);
+  }
+  return new URL(p, site).href;
+};
+const canonical = onSite(path, 'path');
+const image = ogImage === undefined ? undefined : onSite(ogImage, 'ogImage');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={colors.light.bg} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={colors.dark.bg} media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {PRELOAD_FONTS.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {siteName && <meta property="og:site_name" content={siteName} />}
+    {image && (
+      <>
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-target focus:items-center focus:rounded-control focus:border focus:border-line focus:bg-surface focus:px-4 focus:text-sm focus:font-medium focus:text-accent"
+    >
+      {skipLabel}
+    </a>
+    <main id="main" class={mainClass}>
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

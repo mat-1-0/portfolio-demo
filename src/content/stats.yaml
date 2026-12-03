@@ -1,0 +1,11 @@
+stats:
+  items:
+    - value: project-count
+      label: "projects since 3 Nov 2026"
+    - value: 4252
+      label: "commits across them"
+    - value: 2086
+      label: "public spectra files parsed"
+    - value: 351
+      suffix: "k"
+      label: "lines of Rust in VoxelGame"

@@ -1,0 +1,45 @@
+---
+// Get in touch: a contact card with the label and heading and the links: the imprint first, then
+// LinkedIn and GitHub. Home shows no email address. The imprint's path comes from the same place
+// the footer's links get theirs (publishedLegal), so it cannot be typed wrongly here. The links
+// are at least 44 px tall.
+import { BorderBeam } from '../magicui/BorderBeam';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  words: {
+    eyebrow: string;
+    heading: string;
+    imprint_link: string;
+  };
+  /** The imprint's link, or null while the legal pages are not published (publishedLegal). */
+  imprint: { href: string; label: string } | null;
+  links: { label: string; url: string }[];
+}
+
+const { words, imprint, links } = Astro.props;
+const link =
+  'inline-flex min-h-target items-center font-medium text-accent underline underline-offset-link';
+---
+
+<section
+  id="contact"
+  data-section="contact"
+  aria-labelledby="contact-heading"
+  class="relative mt-section grid gap-4 rounded-surface border border-line bg-surface p-6 sm:p-8"
+>
+  <BorderBeam client:visible />
+  <SectionHead eyebrow={words.eyebrow} heading={words.heading} id="contact-heading" />
+  <p class="flex flex-wrap gap-x-6" data-contact-links>
+    {imprint && (
+      <a class={link} href={imprint.href} data-contact-imprint>
+        {imprint.label}
+      </a>
+    )}
+    {links.map((l) => (
+      <a class={link} href={l.url}>
+        {l.label}
+      </a>
+    ))}
+  </p>
+</section>

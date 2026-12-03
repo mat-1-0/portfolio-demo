@@ -13,12 +13,6 @@ facts:
   - label: "Process"
     value: "agent-kit: conductor, mainline, auditor"
 shots:
-  - file: ../../assets/shots/portfolio/01-home-spectrum-light.webp
-    caption: "The home page at desktop width, light theme: the spectrum of the nine projects and the stats row"
-    alt: "The top of this site's home page in the light theme: a small badge, the name Mathieu Servan-Schreiber, a short introduction, then an infrared-style spectrum with one labelled peak per project from VoxelGame on 3 November to kitview on 30 November, and below it four figures: 9 projects, 4,252 commits, 2,086 public spectra files parsed and 351k lines of Rust in VoxelGame."
-  - file: ../../assets/shots/portfolio/02-home-phone-dark.webp
-    caption: "The home page at phone width, dark theme: the peak labels turn to read upwards"
-    alt: "The home page on a 390 pixel wide screen in the dark theme: the badge, the name on two lines, the introduction, the spectrum with its nine peak labels written vertically, and the stats row as a two by two grid of figures."
   - file: ../../assets/shots/portfolio/04-project-page-pitch-layout.webp
     caption: "A project page in the pitch layout, here VoxelGame's: its headline, tags and buttons, The problem, and the screenshot gallery with five thumbnails"
     alt: "VoxelGame's page in the dark theme, from the top: the back link and Project 1 of 9, its kind and start date, the headline An infinite world, tested like a product, a short summary, four tags, two buttons, See 5 screenshots and How it works, then a section called The problem with one paragraph beside its heading. Below it is the screenshot gallery: a large image of a sandy shore with one tree above a blue underwater reef, its caption Rocky coast, from the release tour, and a row of five thumbnails with the first selected."
